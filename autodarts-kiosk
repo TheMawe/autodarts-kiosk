@@ -1,0 +1,38 @@
+#!/bin/bash
+# Startet die Autodarts-Spieloberfläche als Kiosk (Chromium, Vollbild, ohne Leisten).
+# Wird über ~/.config/autostart/autodarts-kiosk.desktop beim Anmelden gestartet.
+# Die Board-URL steht nur auf dem Gerät in ~/.config/autodarts-kiosk/url (Board-ID nicht ins Repo).
+
+URL_FILE="$HOME/.config/autodarts-kiosk/url"
+URL="https://play.autodarts.io"
+[ -s "$URL_FILE" ] && URL="$(head -n1 "$URL_FILE")"
+
+# Kurz auf Netzwerk warten (WLAN braucht nach dem Start ein paar Sekunden).
+for _ in $(seq 1 30); do
+    curl -s -m 2 -o /dev/null https://play.autodarts.io && break
+    sleep 1
+done
+
+# Chromium soll nach dem Ausschalten keine "Wiederherstellen?"-Leiste zeigen.
+PREF="$HOME/.config/chromium/Default/Preferences"
+if [ -f "$PREF" ]; then
+    sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$PREF"
+fi
+
+exec_chromium() {
+    /usr/bin/chromium \
+        --kiosk \
+        --no-first-run \
+        --noerrdialogs \
+        --disable-session-crashed-bubble \
+        --enable-wayland-ime \
+        --wayland-text-input-version=3 \
+        "$URL"
+}
+
+# Falls Chromium abstürzt oder geschlossen wird: nach kurzer Pause wieder starten.
+while true; do
+    exec_chromium
+    sleep 2
+    [ -f "$PREF" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$PREF"
+done

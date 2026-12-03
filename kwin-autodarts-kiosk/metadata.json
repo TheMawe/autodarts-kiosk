@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "autodarts-kiosk",
+        "Name": "Autodarts Kiosk",
+        "Description": "Hält den Chromium-Kiosk nach der Bildschirmtastatur im Vollbild",
+        "License": "MIT",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}
